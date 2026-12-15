@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WhatFirst · 界面原型 v0.1</title>
+<style>
+:root{
+  --bg:#0c0e12; --surface:#15181e; --surface2:#1b1f27; --surface3:#232833;
+  --border:#282e39; --border-soft:#20252e;
+  --text:#e7ebf3; --dim:#8d97a8; --mute:#5b6474;
+  --q1:#ff5f5f; --q2:#4d9cf5; --q3:#ffa63d; --q4:#6b7484;
+  --accent:#4d9cf5; --ok:#39d98a; --warn:#ffb648;
+  --radius:14px;
+  --mono:ui-monospace,"Cascadia Code","JetBrains Mono",Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:
+    radial-gradient(1100px 600px at 12% -10%, #182031 0%, transparent 60%),
+    radial-gradient(900px 500px at 92% 110%, #1a1622 0%, transparent 55%),
+    var(--bg);
+  color:var(--text);
+  font:13px/1.55 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+  padding:18px 20px 26px;
+  display:flex; flex-direction:column; align-items:center; gap:14px;
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input{font:inherit;color:inherit;background:none;border:0;outline:none}
+input::placeholder{color:var(--mute)}
+
+/* ---------- 顶部切换 ---------- */
+.switch{display:flex;gap:4px;background:#12151b;border:1px solid var(--border-soft);
+  padding:4px;border-radius:11px;flex-wrap:wrap;justify-content:center}
+.switch button{padding:6px 14px;border-radius:8px;color:var(--dim);font-size:12.5px;transition:.15s}
+.switch button:hover{color:var(--text);background:#1d222b}
+.switch button.on{background:var(--surface3);color:#fff;box-shadow:0 1px 0 #ffffff0f inset}
+
+.stage{width:100%;max-width:1160px}
+.view{display:none}
+.view.on{display:block}
+
+/* ---------- 应用窗口 ---------- */
+.window{
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+  box-shadow:0 26px 60px -18px #000000cc, 0 0 0 1px #ffffff06 inset;
+  overflow:hidden; display:flex; flex-direction:column;
+  height:min(720px, calc(100vh - 130px)); min-height:560px;
+}
+.titlebar{
+  height:42px; flex:0 0 42px; display:flex; align-items:center; gap:10px;
+  padding:0 8px 0 14px; background:#12151a;
+  border-bottom:1px solid var(--border-soft); user-select:none;
+}
+.logo{display:flex;align-items:center;gap:8px;font-weight:600;letter-spacing:.2px}
+.logo .mark{width:18px;height:18px;border-radius:5px;
+  background:linear-gradient(140deg,#4d9cf5,#7a6cf7);display:grid;place-items:center;
+  font-size:10px;color:#fff;font-weight:800}
+.logo small{color:var(--mute);font-weight:400;font-size:11.5px;margin-left:2px}
+.winctl{margin-left:auto;display:flex;gap:2px}
+.winctl button{width:34px;height:28px;border-radius:7px;display:grid;place-items:center;color:var(--dim)}
+.winctl button:hover{background:#22272f;color:#fff}
+.winctl button.x:hover{background:#e5484d;color:#fff}
+
+.body{flex:1;display:flex;min-height:0}
+
+/* ---------- 侧栏 ---------- */
+.sidebar{
+  width:60px;flex:0 0 60px;background:#12151a;border-right:1px solid var(--border-soft);
+  display:flex;flex-direction:column;align-items:center;padding:12px 0;gap:6px;
+}
+.sidebar button{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:var(--mute);transition:.15s}
+.sidebar button:hover{background:#1e232c;color:var(--dim)}
+.sidebar button.on{background:#222936;color:#fff}
+.sidebar .sp{margin-top:auto}
+
+/* ---------- 主区 ---------- */
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.toolbar{padding:14px 18px 12px;display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--border-soft)}
+.tb-title{font-size:15px;font-weight:600}
+.tb-sub{color:var(--mute);font-size:11.5px;margin-top:1px}
+.chips{display:flex;gap:6px;margin-left:6px}
+.chip{font-size:11px;padding:3px 8px;border-radius:999px;background:#1d222b;color:var(--dim);border:1px solid var(--border-soft)}
+.chip b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+.chip.q2{border-color:#2c4361;background:#16202e;color:#9dc7f7}
+.tb-actions{margin-left:auto;display:flex;gap:8px;align-items:center}
+.btn{padding:7px 13px;border-radius:9px;font-size:12.5px;border:1px solid var(--border);background:var(--surface2);color:var(--text);
+  display:inline-flex;align-items:center;gap:6px;transition:.15s}
+.btn:hover{background:var(--surface3);border-color:#39414f}
+.btn.primary{background:linear-gradient(180deg,#4d9cf5,#3b86dd);border-color:#3b86dd;color:#fff;font-weight:600}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent}
+
+/* 当前专注条 */
+.focusbar{
+  margin:12px 18px 0;padding:10px 14px;border-radius:11px;display:flex;align-items:center;gap:12px;
+  background:linear-gradient(120deg,#17202e,#1a1d29);border:1px solid #2c3a52;
+}
+.focusbar.off{background:#171a20;border-color:var(--border-soft);color:var(--dim)}
+.pulse{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 #39d98a80;animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 7px #39d98a00}100%{box-shadow:0 0 0 0 #39d98a00}}
+.fb-name{font-weight:600;font-size:13px}
+.fb-meta{color:var(--dim);font-size:11.5px}
+.fb-time{margin-left:auto;font-family:var(--mono);font-size:19px;letter-spacing:.5px;font-variant-numeric:tabular-nums}
+.fb-acts{display:flex;gap:6px}
+.iconbtn{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:#ffffff0d;color:var(--dim)}
+.iconbtn:hover{background:#ffffff1a;color:#fff}
+
+/* ---------- 四象限 ---------- */
+.grid{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:12px;padding:12px 18px 14px}
+.qcard{
+  background:var(--surface2);border:1px solid var(--border-soft);border-radius:12px;
+  display:flex;flex-direction:column;min-height:0;overflow:hidden;position:relative;
+}
+.qcard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--qc)}
+.qcard[data-q="1"]{--qc:var(--q1)} .qcard[data-q="2"]{--qc:var(--q2)}
+.qcard[data-q="3"]{--qc:var(--q3)} .qcard[data-q="4"]{--qc:var(--q4)}
+.qhead{padding:10px 13px 9px 15px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--border-soft)}
+.qdot{width:7px;height:7px;border-radius:2px;background:var(--qc)}
+.qname{font-weight:600;font-size:12.5px}
+.qhint{color:var(--mute);font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.qsum{margin-left:auto;color:var(--mute);font-size:11px;font-variant-numeric:tabular-nums;flex:0 0 auto}
+.ginfo{width:17px;height:17px;flex:0 0 17px;border-radius:50%;border:1px solid #39414f;color:#7b8698;
+  display:grid;place-items:center;font-size:10px;font-weight:700;transition:.15s}
+.ginfo:hover{border-color:var(--qc);color:#fff;background:var(--qc)}
+
+/* 象限提示浮层 */
+.guide-pop{
+  position:absolute;left:0;right:0;top:37px;bottom:0;z-index:6;overflow:auto;
+  background:linear-gradient(170deg,#1b2029f8,#161a21fa);backdrop-filter:blur(8px);
+  border-top:1px solid var(--border-soft);padding:13px 15px 14px;
+  opacity:0;transform:translateY(-5px);pointer-events:none;transition:.17s ease;
+}
+.qcard.gopen .guide-pop{opacity:1;transform:none;pointer-events:auto}
+.guide-pop h4{font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px;margin-bottom:2px}
+.guide-pop h4 em{font-style:normal;font-size:10px;color:#8d97a8;border:1px solid var(--border);border-radius:4px;padding:0 5px;font-weight:400}
+.guide-pop .act{font-size:11.5px;color:var(--qc);margin:5px 0 9px;letter-spacing:.2px}
+.guide-pop .lb{font-size:10px;color:#5f6a7c;letter-spacing:.6px;margin-bottom:5px}
+.guide-pop ul{list-style:none;display:flex;flex-direction:column;gap:3px;margin-bottom:10px}
+.guide-pop li{font-size:11.5px;color:#b3bcca;padding-left:11px;position:relative;line-height:1.5}
+.guide-pop li::before{content:"";position:absolute;left:0;top:7px;width:3px;height:3px;border-radius:1px;background:var(--qc);opacity:.7}
+.guide-pop .foot{display:flex;align-items:center;gap:6px;font-size:10.5px;color:#6f7a8c;
+  border-top:1px dashed #2b323d;padding-top:8px}
+.guide-pop .foot b{color:#c2cbd8;font-weight:600;font-variant-numeric:tabular-nums}
+.guide-pop .foot .to{margin-left:auto;color:#4f5a6b}
+.qlist{flex:1;overflow-y:auto;padding:6px;display:flex;flex-direction:column;gap:2px}
+.qlist::-webkit-scrollbar{width:7px}
+.qlist::-webkit-scrollbar-thumb{background:#2c323d;border-radius:4px}
+
+.row{
+  display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:8px;
+  cursor:default;position:relative;transition:background .12s;
+}
+.row:hover{background:#232935}
+.row .play{
+  width:22px;height:22px;flex:0 0 22px;border-radius:50%;display:grid;place-items:center;
+  border:1px solid #39414f;color:var(--dim);opacity:0;transition:.15s;background:#1b202a;
+}
+.row:hover .play{opacity:1}
+.row .play:hover{border-color:var(--qc);color:#fff;background:var(--qc)}
+.row .play.filled{opacity:1;border-color:transparent;background:var(--qc);color:#fff}
+.r-main{min-width:0;flex:1}
+.r-title{font-size:12.5px;color:#dfe4ee;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row.done .r-title{color:var(--mute);text-decoration:line-through}
+.r-meta{display:flex;gap:8px;font-size:10.5px;color:var(--mute);margin-top:1px;font-variant-numeric:tabular-nums}
+.r-meta .est{color:#7f8a9c}
+.r-meta .act{color:var(--q2)}
+.r-meta .over{color:var(--q1)}
+.tagadhoc{font-size:9.5px;padding:1px 5px;border-radius:4px;background:#3a2a16;color:#ffb648;border:1px solid #4a3620}
+.rprog{position:absolute;left:8px;right:8px;bottom:1px;height:2px;border-radius:2px;background:#2b323d;overflow:hidden}
+.rprog i{display:block;height:100%;background:var(--qc);border-radius:2px;transition:width .4s}
+.row.running{background:#1f2734}
+.row.running .r-title{color:#fff;font-weight:600}
+
+/* 填写提示 */
+.addwrap{flex:0 0 auto;border-top:1px solid var(--border-soft);background:#171b22}
+.ghint{display:flex;align-items:center;gap:6px;padding:6px 11px 5px;font-size:10px;color:#5f6a7c;
+  letter-spacing:.2px;border-top:1px solid var(--border-soft);background:#151920}
+.ghint i{width:5px;height:5px;border-radius:1px;background:var(--qc);opacity:.85;flex:0 0 5px}
+.ghint .rec{margin-left:auto;color:#4f5a6b;font-variant-numeric:tabular-nums}
+.addbar{display:flex;align-items:center;gap:6px;padding:6px 9px 7px}
+.addbar input.t{flex:1;font-size:12px;padding:5px 2px}
+.addbar .minwrap{display:flex;align-items:center;gap:2px;background:#1f242d;border:1px solid var(--border-soft);
+  border-radius:6px;padding:3px 6px}
+.addbar input.m{width:30px;text-align:right;font-size:11.5px;font-family:var(--mono);color:#cfd6e2}
+.addbar .unit{font-size:10.5px;color:var(--mute)}
+.addbar .add{width:24px;height:24px;border-radius:6px;display:grid;place-items:center;background:#252c37;color:var(--dim)}
+.addbar .add:hover{background:var(--accent);color:#fff}
+
+/* 状态栏 */
+.statusbar{flex:0 0 30px;display:flex;align-items:center;gap:16px;padding:0 16px;background:#111419;
+  border-top:1px solid var(--border-soft);color:var(--mute);font-size:11px;font-variant-numeric:tabular-nums}
+.statusbar .sep{width:1px;height:12px;background:#242a34}
+.statusbar .r{margin-left:auto;display:flex;gap:14px}
+.srv{display:flex;align-items:center;gap:5px;color:#6f8a78}
+.srv i{width:5px;height:5px;border-radius:50%;background:#39d98a;box-shadow:0 0 6px #39d98a}
+
+/* ---------- 桌面场景（浮窗 / 提醒） ---------- */
+.desk{
+  position:relative;height:min(620px,calc(100vh - 150px));min-height:480px;border-radius:var(--radius);
+  border:1px solid var(--border);overflow:hidden;
+  background:
+    radial-gradient(700px 420px at 20% 15%, #1d2a3f 0%, transparent 60%),
+    radial-gradient(600px 400px at 78% 82%, #2a2035 0%, transparent 55%),
+    linear-gradient(160deg,#0a0c10,#111520 60%,#0b0d12);
+}
+.desk::after{
+  content:"";position:absolute;inset:0;
+  background-image:linear-gradient(#ffffff05 1px,transparent 1px),linear-gradient(90deg,#ffffff05 1px,transparent 1px);
+  background-size:44px 44px;mask-image:radial-gradient(circle at 50% 45%,#000 30%,transparent 85%);
+}
+.desk-note{position:absolute;left:22px;top:18px;color:#5f6a7d;font-size:11.5px;letter-spacing:.4px;z-index:2}
+.desk-note b{color:#93a0b5;font-weight:600}
+
+/* 浮窗 */
+.overlay{
+  position:absolute;right:46px;top:88px;width:250px;z-index:3;
+  background:linear-gradient(160deg,#1c2431f2,#141821f7);backdrop-filter:blur(14px);
+  border:1px solid #33415a;border-radius:13px;padding:12px 14px 11px;
+  box-shadow:0 18px 44px -10px #000000cc, 0 0 0 1px #ffffff0a inset;
+}
+.overlay .oh{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+.overlay .od{width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px #39d98a}
+.overlay .ot{font-size:11.5px;color:#b8c4d6;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.overlay .oq{margin-left:auto;font-size:9.5px;color:#7d8ca3;border:1px solid #33415a;border-radius:4px;padding:0 4px}
+.overlay .of{font-family:var(--mono);font-size:31px;letter-spacing:1px;font-weight:600;
+  font-variant-numeric:tabular-nums;color:#f2f6fc;line-height:1.1;margin:2px 0 7px}
+.overlay .obar{height:3px;border-radius:3px;background:#28303d;overflow:hidden}
+.overlay .obar i{display:block;height:100%;background:linear-gradient(90deg,#4d9cf5,#7a6cf7);border-radius:3px;transition:width .5s}
+.overlay .osub{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:10.5px;color:#7d8ca3}
+.overlay .oc{display:flex;gap:4px;margin-left:auto}
+.overlay .oc button{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;background:#ffffff0f;color:#8d97a8}
+.overlay .oc button:hover{background:#ffffff1f;color:#fff}
+.overlay.over-run{border-color:#5a2c30;background:linear-gradient(160deg,#2a1a1eef,#181216f7)}
+.overlay.over-run .of{color:#ff7b7b}
+.overlay.over-run .od{background:var(--q1);box-shadow:0 0 8px #ff5f5f}
+.overlay.over-run .obar i{background:linear-gradient(90deg,#ff5f5f,#ff9a5c)}
+.overlay .olabel{position:absolute;right:12px;top:-9px;font-size:9px;letter-spacing:.6px;color:#7d8ca3;
+  background:#0f1218;border:1px solid #2b323d;border-radius:4px;padding:1px 6px}
+
+/* 提醒卡 */
+.toast{
+  position:absolute;right:22px;bottom:22px;width:330px;z-index:3;overflow:hidden;
+  background:linear-gradient(150deg,#1e2532f5,#151a22f8);backdrop-filter:blur(16px);
+  border:1px solid #35425a;border-radius:13px;
+  box-shadow:0 20px 50px -12px #000000d9, 0 0 0 1px #ffffff0a inset;
+  animation:slidein .45s cubic-bezier(.2,.9,.3,1);
+}
+@keyframes slidein{from{transform:translate(30px,18px);opacity:0}to{transform:none;opacity:1}}
+.toast .th{display:flex;align-items:center;gap:7px;padding:11px 14px 0}
+.toast .th span{font-size:10.5px;letter-spacing:.7px;color:#8fa0bb;text-transform:uppercase}
+.toast .th .qtag{margin-left:auto;font-size:9.5px;padding:1px 6px;border-radius:4px;background:#16263c;color:#8dc0f5;border:1px solid #294867}
+.toast .tt{padding:3px 14px 0;font-size:15px;font-weight:600;letter-spacing:.2px}
+.toast .tm{padding:2px 14px 0;font-size:11.5px;color:#8d97a8;display:flex;gap:8px;align-items:center}
+.toast .tm b{font-family:var(--mono);color:#cfd9e8;font-weight:600}
+.toast .ta{display:flex;gap:7px;padding:11px 14px 12px}
+.toast .ta button{flex:1;padding:6px 0;border-radius:8px;font-size:12px;background:#232b38;color:#c3ccd9}
+.toast .ta button.go{background:linear-gradient(180deg,#4d9cf5,#3b86dd);color:#fff;font-weight:600}
+.toast .tprog{height:2px;background:#232b38}
+.toast .tprog i{display:block;height:100%;background:#4d9cf5;width:100%}
+.toast .tprog i.run{animation:drain 30s linear forwards}
+@keyframes drain{from{width:100%}to{width:0%}}
+.toast .tclose{position:absolute;right:9px;top:9px;color:#5b6474;width:18px;height:18px;display:grid;place-items:center}
+.toast .tclose:hover{color:#fff}
+
+.legend{display:flex;gap:18px;margin-top:14px;flex-wrap:wrap;color:var(--dim);font-size:11.5px}
+.legend div{display:flex;align-items:center;gap:6px}
+.legend i{width:16px;height:3px;border-radius:2px;display:block}
+
+/* ---------- 统计 ---------- */
+.page{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:20px 22px;box-shadow:0 26px 60px -18px #000000cc;min-height:min(640px,calc(100vh - 150px))}
+.page-h{display:flex;align-items:baseline;gap:10px;margin-bottom:4px}
+.page-h h2{font-size:16px;font-weight:600}
+.page-h .sub{color:var(--mute);font-size:11.5px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0 18px}
+.kpi{background:var(--surface2);border:1px solid var(--border-soft);border-radius:11px;padding:12px 14px}
+.kpi .k{color:var(--mute);font-size:11px;letter-spacing:.3px}
+.kpi .v{font-size:23px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:3px;letter-spacing:.3px}
+.kpi .d{font-size:10.5px;color:var(--mute);margin-top:2px}
+.kpi .v.up{color:var(--ok)} .kpi .v.down{color:var(--q1)} .kpi .v.hl{color:var(--q2)}
+
+.split{display:grid;grid-template-columns:300px 1fr;gap:22px;align-items:start}
+.donut-wrap{display:flex;flex-direction:column;align-items:center;gap:14px}
+.donut{width:210px;height:210px;border-radius:50%;position:relative;
+  background:conic-gradient(var(--q1) 0 34%, var(--q2) 34% 75%, var(--q3) 75% 91%, var(--q4) 91% 100%);
+  box-shadow:0 12px 34px -10px #000000cc}
+.donut::after{content:"";position:absolute;inset:26px;border-radius:50%;background:#15181e;
+  box-shadow:0 0 0 1px #ffffff08 inset}
+.donut .ctr{position:absolute;inset:0;display:grid;place-content:center;text-align:center;z-index:2}
+.donut .ctr .big{font-size:25px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:.5px}
+.donut .ctr .sm{font-size:10.5px;color:var(--mute);letter-spacing:.5px}
+.dlegend{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;width:100%}
+.dlegend .li{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--dim)}
+.dlegend .li i{width:9px;height:9px;border-radius:2px}
+.dlegend .li b{margin-left:auto;color:var(--text);font-variant-numeric:tabular-nums;font-weight:600}
+
+/* 建议占比对照 */
+.targets{width:100%;display:flex;flex-direction:column;gap:10px;margin-top:4px}
+.tg{display:grid;grid-template-columns:24px 1fr 36px 34px;align-items:center;gap:9px;font-size:11px}
+.tq{color:#8d97a8;font-weight:600}
+.ttrack{height:8px;background:#1b1f27;border-radius:4px;position:relative;overflow:visible}
+.ttrack .band{position:absolute;top:0;bottom:0;background:#33404f;border-radius:3px}
+.ttrack .mark{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--c);border-radius:2px;
+  box-shadow:0 0 7px var(--c);transform:translateX(-1px)}
+.tv{text-align:right;color:#dfe4ee;font-variant-numeric:tabular-nums;font-weight:600}
+.td{text-align:right;font-size:10px;font-variant-numeric:tabular-nums}
+.td.over{color:#ff7b7b} .td.under{color:#ffb648} .td.ok{color:var(--ok)}
+.tnote{font-size:10px;color:#4f5a6b;margin-top:11px;text-align:center;letter-spacing:.2px}
+
+.bars{display:flex;flex-direction:column;gap:13px}
+.bar-h{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px}
+.bar-h span{font-size:12px;color:var(--dim)}
+.bar-h b{font-size:12px;color:var(--text)}
+.brow .bl{display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:5px}
+.brow .bl .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#d3dae6}
+.brow .bl .vv{font-family:var(--mono);font-size:11px;color:var(--mute);font-variant-numeric:tabular-nums}
+.btrack{height:16px;background:#1b1f27;border-radius:5px;position:relative;overflow:hidden}
+.btrack .est{position:absolute;left:0;top:0;bottom:0;background:#2a323f;border-radius:5px}
+.btrack .act{position:absolute;left:0;top:5px;bottom:5px;border-radius:3px;background:var(--bar,#4d9cf5)}
+.btrack .over{position:absolute;top:0;bottom:0;width:2px;background:#ffffff55}
+
+/* ---------- 设置 ---------- */
+.setlist{display:flex;flex-direction:column;gap:0;margin-top:14px;border-top:1px solid var(--border-soft)}
+.set{display:flex;align-items:center;gap:16px;padding:14px 2px;border-bottom:1px solid var(--border-soft)}
+.set .k{width:180px;font-size:12.5px}
+.set .k i{display:block;font-style:normal;color:var(--mute);font-size:10.5px;margin-top:2px}
+.set .ctl{margin-left:auto;display:flex;align-items:center;gap:8px}
+.seg{display:flex;background:#1a1e26;border:1px solid var(--border-soft);border-radius:8px;padding:3px;gap:2px}
+.seg button{padding:4px 11px;border-radius:6px;font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
+.seg button.on{background:#2b3341;color:#fff}
+.pathbox{font-family:var(--mono);font-size:11.5px;color:#a9b4c6;background:#12151b;border:1px solid var(--border-soft);
+  border-radius:8px;padding:6px 10px}
+.toggle{width:38px;height:21px;border-radius:999px;background:#2b323d;position:relative;transition:.2s}
+.toggle::after{content:"";position:absolute;left:2px;top:2px;width:17px;height:17px;border-radius:50%;background:#8d97a8;transition:.2s}
+.toggle.on{background:#2f6fbd}
+.toggle.on::after{left:19px;background:#fff}
+.hint{color:var(--mute);font-size:11px;margin-top:14px;line-height:1.7}
+.hint code{background:#1b1f27;padding:1px 5px;border-radius:4px;font-family:var(--mono);font-size:10.5px;color:#9fb0c8}
+</style>
+</head>
+<body>
+
+<div class="switch" id="switch">
+  <button data-v="board" class="on">主界面</button>
+  <button data-v="overlay">桌面浮窗</button>
+  <button data-v="toast">右下角提醒</button>
+  <button data-v="stats">统计</button>
+  <button data-v="settings">设置</button>
+</div>
+
+<div class="stage">
+
+<!-- ============ 主界面 ============ -->
+<div class="view on" id="v-board">
+  <div class="window">
+    <div class="titlebar">
+      <div class="logo"><span class="mark">W</span>WhatFirst<small>先做重要的事</small></div>
+      <div class="winctl">
+        <button title="隐藏到托盘"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/></svg></button>
+        <button title="最小化"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/></svg></button>
+        <button class="x" title="关闭（退到托盘，浮窗继续）"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+    </div>
+
+    <div class="body">
+      <div class="sidebar">
+        <button class="on" title="四象限看板"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg></button>
+        <button title="统计"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></button>
+        <button title="历史月报"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5a2 2 0 012-2h9l5 5v11a2 2 0 01-2 2H6a2 2 0 01-2-2z"/><path d="M14 3v6h6"/></svg></button>
+        <button class="sp" title="设置"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.6 1.6 0 00-1.8-.3 1.6 1.6 0 00-1 1.5V21a2 2 0 11-4 0v-.1A1.6 1.6 0 008 19.4a1.6 1.6 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.6 1.6 0 00.3-1.8 1.6 1.6 0 00-1.5-1H2a2 2 0 110-4h.1A1.6 1.6 0 004.6 8a1.6 1.6 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1A1.6 1.6 0 009 2.6 1.6 1.6 0 0010 1.1V1a2 2 0 114 0v.1a1.6 1.6 0 001 1.5 1.6 1.6 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.6 1.6 0 00-.3 1.8V8a1.6 1.6 0 001.5 1H22a2 2 0 110 4h-.1a1.6 1.6 0 00-1.5 1z"/></svg></button>
+      </div>
+
+      <div class="main">
+        <div class="toolbar">
+          <div>
+            <div class="tb-title">今日 · 11 月 8 日 周六</div>
+            <div class="tb-sub">第 45 周 · 本月第 8 天</div>
+          </div>
+          <div class="chips">
+            <span class="chip">已投入 <b>3h 20m</b></span>
+            <span class="chip">完成 <b>5</b>/11</span>
+            <span class="chip q2">Q2 占比 <b>41%</b></span>
+          </div>
+          <div class="tb-actions">
+            <button class="btn ghost" id="addAdhoc">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2L4.5 13.5H11l-1 8.5 8.5-11.5H12z"/></svg>
+              临时任务
+            </button>
+            <button class="btn primary">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+              开始下一个
+            </button>
+          </div>
+        </div>
+
+        <div class="focusbar" id="focusbar">
+          <span class="pulse"></span>
+          <div>
+            <div class="fb-name" id="fbName">标书审查 skill 细化</div>
+            <div class="fb-meta" id="fbMeta">Q2 重要不紧急 · 预计 120 分钟 · 桌面浮窗已开启</div>
+          </div>
+          <div class="fb-time" id="fbTime">01:27:42</div>
+          <div class="fb-acts">
+            <button class="iconbtn" title="暂停"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="5" width="4" height="14" rx="1"/><rect x="13" y="5" width="4" height="14" rx="1"/></svg></button>
+            <button class="iconbtn" title="结束并记录"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 12l5 5L20 6"/></svg></button>
+          </div>
+        </div>
+
+        <div class="grid">
+          <!-- Q1 -->
+          <div class="qcard" data-q="1">
+            <div class="qhead">
+              <span class="qdot"></span><span class="qname">Q1 重要且紧急</span>
+              <span class="qhint">碎石类 · 不得不做</span>
+              <span class="qsum">3 项 · 155m</span>
+              <button class="ginfo" data-guide="1">i</button>
+            </div>
+            <div class="guide-pop">
+              <h4>碎石类事物 <em>先放进去</em></h4>
+              <div class="act">不得不做</div>
+              <div class="lb">典型事项</div>
+              <ul>
+                <li>紧急状况</li>
+                <li>迫切的问题</li>
+                <li>限期完成的会议或工作</li>
+              </ul>
+              <div class="foot">建议投入 <b>20–25%</b><span class="to">先罗盘，后时钟</span></div>
+            </div>
+            <div class="qlist" data-list="1"></div>
+            <div class="ghint"><i></i>例：限期完成的会议或工作<span class="rec">建议 20–25%</span></div>
+            <div class="addbar">
+              <input class="t" placeholder="添加任务…" data-add="1">
+              <div class="minwrap"><input class="m" value="30" data-min="1"><span class="unit">m</span></div>
+              <button class="add" data-plus="1"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg></button>
+            </div>
+          </div>
+          <!-- Q2 -->
+          <div class="qcard" data-q="2">
+            <div class="qhead">
+              <span class="qdot"></span><span class="qname">Q2 重要不紧急</span>
+              <span class="qhint">鹅卵石类 · 有计划地安排</span>
+              <span class="qsum">4 项 · 315m</span>
+              <button class="ginfo" data-guide="2">i</button>
+            </div>
+            <div class="guide-pop">
+              <h4>鹅卵石类事物 <em>大石头</em></h4>
+              <div class="act">有计划地安排时间去做</div>
+              <div class="lb">典型事项</div>
+              <ul>
+                <li>准备工作</li>
+                <li>预防措施</li>
+                <li>计划</li>
+                <li>人际关系的建立</li>
+                <li>提高自己的能力</li>
+              </ul>
+              <div class="foot">建议投入 <b>65–80%</b><span class="to">这块决定你的上限</span></div>
+            </div>
+            <div class="qlist" data-list="2"></div>
+            <div class="ghint"><i></i>例：准备工作、预防措施、计划<span class="rec">建议 65–80%</span></div>
+            <div class="addbar">
+              <input class="t" placeholder="添加任务…" data-add="2">
+              <div class="minwrap"><input class="m" value="60" data-min="2"><span class="unit">m</span></div>
+              <button class="add" data-plus="2"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg></button>
+            </div>
+          </div>
+          <!-- Q3 -->
+          <div class="qcard" data-q="3">
+            <div class="qhead">
+              <span class="qdot"></span><span class="qname">Q3 紧急不重要</span>
+              <span class="qhint">细沙类 · 授权或抽空</span>
+              <span class="qsum">2 项 · 20m</span>
+              <button class="ginfo" data-guide="3">i</button>
+            </div>
+            <div class="guide-pop">
+              <h4>细沙类事物 <em>填缝隙</em></h4>
+              <div class="act">授权给别人做，或者抽空做</div>
+              <div class="lb">典型事项</div>
+              <ul>
+                <li>造成干扰的事情、电话</li>
+                <li>某些信件、文件、报告</li>
+                <li>某些会议的出席</li>
+                <li>一些迫在眉睫的事情</li>
+              </ul>
+              <div class="foot">建议投入 <b>15% 左右</b><span class="to">别人的紧急≠你的重要</span></div>
+            </div>
+            <div class="qlist" data-list="3"></div>
+            <div class="ghint"><i></i>例：造成干扰的电话、某些会议出席<span class="rec">建议 15%</span></div>
+            <div class="addbar">
+              <input class="t" placeholder="添加任务…" data-add="3">
+              <div class="minwrap"><input class="m" value="15" data-min="3"><span class="unit">m</span></div>
+              <button class="add" data-plus="3"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg></button>
+            </div>
+          </div>
+          <!-- Q4 -->
+          <div class="qcard" data-q="4">
+            <div class="qhead">
+              <span class="qdot"></span><span class="qname">Q4 不重要不紧急</span>
+              <span class="qhint">水类 · 可以不做</span>
+              <span class="qsum">1 项 · 20m</span>
+              <button class="ginfo" data-guide="4">i</button>
+            </div>
+            <div class="guide-pop">
+              <h4>水类事物 <em>最后才灌</em></h4>
+              <div class="act">可以不做</div>
+              <div class="lb">典型事项</div>
+              <ul>
+                <li>忙碌、琐碎的事情</li>
+                <li>广告函件</li>
+                <li>纯粹浪费时间的事情</li>
+                <li>有趣无益的活动</li>
+              </ul>
+              <div class="foot">建议投入 <b>不超过 1%</b><span class="to">做了也不会记得</span></div>
+            </div>
+            <div class="qlist" data-list="4"></div>
+            <div class="ghint"><i></i>例：刷广告、琐碎杂事、无益活动<span class="rec">不超过 1%</span></div>
+            <div class="addbar">
+              <input class="t" placeholder="添加任务…" data-add="4">
+              <div class="minwrap"><input class="m" value="20" data-min="4"><span class="unit">m</span></div>
+              <button class="add" data-plus="4"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="statusbar">
+          <span class="srv"><i></i>引擎就绪 · 单实例</span>
+          <span class="sep"></span>
+          <span>账本 whatfirst.db</span>
+          <span class="sep"></span>
+          <span>数据已保存 19:32</span>
+          <span class="sep"></span>
+          <span>下次提醒 19:45</span>
+          <span class="sep"></span>
+          <span>月报 重要紧急四象限任务记录_2026-11.md</span>
+          <div class="r"><span>Ctrl+N 新建</span><span>Ctrl+H 隐藏</span><span>Space 暂停</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 浮窗 ============ -->
+<div class="view" id="v-overlay">
+  <div class="desk">
+    <div class="desk-note">桌面 · 主程序已隐藏，托盘运行中 · <b>浮窗无边框置顶，可拖动，记住位置</b></div>
+    <div class="overlay">
+      <span class="olabel">常驻浮窗</span>
+      <div class="oh"><span class="od"></span><span class="ot">标书审查 skill 细化</span><span class="oq">Q2</span></div>
+      <div class="of" id="ovTime">01:27:42</div>
+      <div class="obar"><i style="width:73%"></i></div>
+      <div class="osub">
+        <span>剩余 87 分钟</span>
+        <div class="oc">
+          <button title="暂停"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="5" width="4" height="14" rx="1"/><rect x="13" y="5" width="4" height="14" rx="1"/></svg></button>
+          <button title="结束"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 12l5 5L20 6"/></svg></button>
+        </div>
+      </div>
+    </div>
+    <div class="overlay over-run" style="top:300px">
+      <div class="oh"><span class="od"></span><span class="ot">投标文件终稿校对</span><span class="oq">Q1</span></div>
+      <div class="of">+00:12:18</div>
+      <div class="obar"><i style="width:100%"></i></div>
+      <div class="osub">
+        <span style="color:#c98a8a">已超预估 12 分钟</span>
+        <div class="oc">
+          <button title="暂停"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="5" width="4" height="14" rx="1"/><rect x="13" y="5" width="4" height="14" rx="1"/></svg></button>
+          <button title="结束"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 12l5 5L20 6"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <div><i style="background:linear-gradient(90deg,#4d9cf5,#7a6cf7)"></i>正常计时：按「预计 − 已用」倒数，底部细条是进度</div>
+    <div><i style="background:linear-gradient(90deg,#ff5f5f,#ff9a5c)"></i>超时态：数字转红并正计时，过期本身就是信息，不隐藏</div>
+    <div><i style="background:#39d98a"></i>呼吸绿点 = 计时在跑，暂停时变灰</div>
+  </div>
+</div>
+
+<!-- ============ 提醒 ============ -->
+<div class="view" id="v-toast">
+  <div class="desk">
+    <div class="desk-note">右下角 · 每 <b>15</b> 分钟弹出一次 · 停留 <b>30</b> 秒后自动收起</div>
+
+    <div class="toast" style="bottom:150px">
+      <div class="th"><span>下一个任务</span><span class="qtag">Q2 重要不紧急</span></div>
+      <div class="tt">部门模板库搭建</div>
+      <div class="tm">预计 <b>90</b> 分钟 · 建议现在开始，接着上个任务</div>
+      <div class="ta"><button class="go">开始</button><button>稍后 5 分钟</button></div>
+      <div class="tprog"><i class="run"></i></div>
+    </div>
+
+    <div class="toast" style="bottom:22px">
+      <div class="th"><span>当前任务</span><span class="qtag">剩余 12 分</span></div>
+      <div class="tt">标书审查 skill 细化</div>
+      <div class="tm">已投入 <b>108</b> 分钟 · 预计 <b>120</b> 分钟</div>
+      <div class="ta"><button class="go">继续</button><button>结束并记录</button></div>
+      <div class="tprog"><i class="run" style="animation-delay:-18s"></i></div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <div><i style="background:#4d9cf5"></i>底部细条 = 30 秒自动收起的倒计时</div>
+    <div><i style="background:#232b38"></i>点卡片空白处唤起主窗并定位到该任务</div>
+    <div><i style="background:#ffb648"></i>无进行中任务时才推「下一个任务」，否则只报剩余时间</div>
+  </div>
+</div>
+
+<!-- ============ 统计 ============ -->
+<div class="view" id="v-stats">
+  <div class="page">
+    <div class="page-h"><h2>今日统计</h2><span class="sub">2026-11-08 周六 · 数据来自 14 段计时记录</span></div>
+
+    <div class="kpis">
+      <div class="kpi"><div class="k">实际投入</div><div class="v">3h 20m</div><div class="d">预估 2h 50m</div></div>
+      <div class="kpi"><div class="k">完成 / 总任务</div><div class="v">5 / 11</div><div class="d">完成率 45%</div></div>
+      <div class="kpi"><div class="k">Q2 占比</div><div class="v hl">41%</div><div class="d">目标 ≥ 40%</div></div>
+      <div class="kpi"><div class="k">临时任务占用</div><div class="v down">18%</div><div class="d">2 项 · 36 分钟</div></div>
+    </div>
+
+    <div class="split">
+      <div class="donut-wrap">
+        <div class="donut">
+          <div class="ctr"><div class="big">3h 20m</div><div class="sm">今日总投入</div></div>
+        </div>
+        <div class="targets">
+          <div class="tg" style="--c:var(--q1)">
+            <span class="tq">Q1</span>
+            <div class="ttrack"><span class="band" style="left:20%;width:5%"></span><span class="mark" style="left:34%"></span></div>
+            <span class="tv">34%</span><span class="td over">+9</span>
+          </div>
+          <div class="tg" style="--c:var(--q2)">
+            <span class="tq">Q2</span>
+            <div class="ttrack"><span class="band" style="left:65%;width:15%"></span><span class="mark" style="left:41%"></span></div>
+            <span class="tv">41%</span><span class="td under">-24</span>
+          </div>
+          <div class="tg" style="--c:var(--q3)">
+            <span class="tq">Q3</span>
+            <div class="ttrack"><span class="band" style="left:12%;width:6%"></span><span class="mark" style="left:16%"></span></div>
+            <span class="tv">16%</span><span class="td ok">正常</span>
+          </div>
+          <div class="tg" style="--c:var(--q4)">
+            <span class="tq">Q4</span>
+            <div class="ttrack"><span class="band" style="left:0%;width:1%"></span><span class="mark" style="left:9%"></span></div>
+            <span class="tv">9%</span><span class="td over">+8</span>
+          </div>
+        </div>
+        <div class="tnote">深灰带 = 四象限法建议区间，竖线 = 你今天实际</div>
+      </div>
+
+      <div class="bars">
+        <div class="bar-h"><span>预估 vs 实际（深灰 = 预估，彩色 = 实际）</span><b>偏差 +18%</b></div>
+
+        <div class="brow" style="--bar:#ff5f5f">
+          <div class="bl"><span class="nm">投标文件终稿校对</span><span class="vv">112 / 90m</span></div>
+          <div class="btrack"><div class="est" style="width:80%"></div><div class="act" style="width:100%"></div><div class="over" style="left:80%"></div></div>
+        </div>
+        <div class="brow" style="--bar:#4d9cf5">
+          <div class="bl"><span class="nm">标书审查 skill 细化</span><span class="vv">108 / 120m</span></div>
+          <div class="btrack"><div class="est" style="width:100%"></div><div class="act" style="width:90%"></div></div>
+        </div>
+        <div class="brow" style="--bar:#ffa63d">
+          <div class="bl"><span class="nm">帮同事查一个报错</span><span class="vv">28 / 15m</span></div>
+          <div class="btrack"><div class="est" style="width:19%"></div><div class="act" style="width:35%"></div><div class="over" style="left:19%"></div></div>
+        </div>
+        <div class="brow" style="--bar:#4d9cf5">
+          <div class="bl"><span class="nm">整理 CAE 竞品对比</span><span class="vv">45 / 45m</span></div>
+          <div class="btrack"><div class="est" style="width:56%"></div><div class="act" style="width:56%"></div></div>
+        </div>
+        <div class="brow" style="--bar:#6b7484">
+          <div class="bl"><span class="nm">刷行业新闻</span><span class="vv">18 / 20m</span></div>
+          <div class="btrack"><div class="est" style="width:25%"></div><div class="act" style="width:22%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hint">统计口径：实际耗时 = Σ 计时区间，跨天按分钟边界切到两天；象限按「任务开始时的象限」归账，事后移动任务不改历史。</div>
+  </div>
+</div>
+
+<!-- ============ 设置 ============ -->
+<div class="view" id="v-settings">
+  <div class="page">
+    <div class="page-h"><h2>设置</h2><span class="sub">改动即时生效并写入 config.json</span></div>
+
+    <div class="setlist">
+      <div class="set">
+        <div class="k">提醒间隔<i>无进行中任务时按此频率推送</i></div>
+        <div class="ctl">
+          <div class="seg">
+            <button>5</button><button class="on">15</button><button>30</button><button>60</button>
+          </div>
+          <span style="color:var(--mute);font-size:11.5px">分钟</span>
+        </div>
+      </div>
+      <div class="set">
+        <div class="k">提醒停留时长<i>到点自动收起</i></div>
+        <div class="ctl">
+          <div class="seg"><button>15s</button><button class="on">30s</button><button>60s</button></div>
+        </div>
+      </div>
+      <div class="set">
+        <div class="k">关闭主窗口时<i>不退出，浮窗继续计时</i></div>
+        <div class="ctl"><div class="toggle on"></div></div>
+      </div>
+      <div class="set">
+        <div class="k">浮窗置顶<i>总在最前，但可一键穿透</i></div>
+        <div class="ctl"><div class="toggle on"></div></div>
+      </div>
+      <div class="set">
+        <div class="k">切换任务时<i>自动结算上一个，不弹窗打断</i></div>
+        <div class="ctl"><div class="toggle on"></div></div>
+      </div>
+      <div class="set">
+        <div class="k">数据目录<i>月报与日归档都写在这里</i></div>
+        <div class="ctl"><div class="pathbox">D:\Code\WhatFirst\data</div></div>
+      </div>
+      <div class="set">
+        <div class="k">月报命名<i>每月一个文件，跨月自动新建</i></div>
+        <div class="ctl"><div class="pathbox">重要紧急四象限任务记录_2026-11.md</div></div>
+      </div>
+    </div>
+
+    <div class="hint">
+      数据保障：所有写入为原子写（先写 <code>.tmp</code> 再 <code>os.replace</code>），断电不会得到半截 JSON；<br>
+      启动时若发现「运行中」的计时但程序曾经崩溃，会按最后心跳收盘，不会把睡眠时间算进工时。
+    </div>
+  </div>
+</div>
+
+</div><!-- /stage -->
+
+<script>
+/* ---------- 数据 ---------- */
+const DATA = {
+  1: [
+    {t:"投标文件终稿校对", est:90, act:0},
+    {t:"回复客户技术澄清函", est:45, act:0},
+    {t:"周报提交", est:20, act:0, adhoc:true}
+  ],
+  2: [
+    {t:"标书审查 skill 细化", est:120, act:32, run:true},
+    {t:"部门模板库搭建", est:90, act:0},
+    {t:"学习 Qt 布局系统", est:60, act:0},
+    {t:"整理 CAE 竞品对比", est:45, act:0}
+  ],
+  3: [
+    {t:"帮同事查一个报错", est:15, act:0},
+    {t:"会议室预定", est:5, act:0}
+  ],
+  4: [
+    {t:"刷行业新闻", est:20, act:0}
+  ]
+};
+const QNAME = {1:"Q1 重要且紧急", 2:"Q2 重要不紧急", 3:"Q3 紧急不重要", 4:"Q4 不重要不紧急"};
+
+/* ---------- 渲染 ---------- */
+const PLAY = '<svg width="8" height="8" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+const PAUSE = '<svg width="8" height="8" viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="5" width="4" height="14" rx="1"/><rect x="13" y="5" width="4" height="14" rx="1"/></svg>';
+
+function render(q){
+  const list = document.querySelector('[data-list="'+q+'"]');
+  const items = DATA[q];
+  list.innerHTML = items.map((it,i)=>{
+    const pct = it.est ? Math.min(100, (it.act/it.est)*100) : 0;
+    let meta = '<span class="est">预估 ' + (it.est||"--") + 'm</span>';
+    if (it.act) meta += '<span class="act">已用 ' + it.act + 'm' + (it.act>it.est?' (超)':'') + '</span>';
+    const adhoc = it.adhoc ? ' <span class="tagadhoc">临时</span>' : '';
+    return '<div class="row' + (it.run?' running':'') + '" data-q="'+q+'" data-i="'+i+'">'
+      + '<button class="play' + (it.run?' filled':'') + '">' + (it.run?PAUSE:PLAY) + '</button>'
+      + '<div class="r-main"><div class="r-title">' + it.t + adhoc + '</div>'
+      + '<div class="r-meta">' + meta + '</div></div>'
+      + (it.run ? '<div class="rprog"><i style="width:'+pct+'%"></i></div>' : '')
+      + '</div>';
+  }).join('');
+}
+
+[1,2,3,4].forEach(render);
+
+/* ---------- 计时状态（remain = 剩余秒数，倒数） ---------- */
+let remain = 87*60 + 42, running = true;
+const fmt = s => {
+  const a = Math.abs(s), h = Math.floor(a/3600), m = Math.floor(a%3600/60), x = a%60;
+  return (s<0?'+':'') + String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0');
+};
+setInterval(()=>{
+  if(!running) return;
+  remain--;
+  document.getElementById('fbTime').textContent = fmt(remain);
+  document.getElementById('ovTime').textContent = fmt(remain);
+}, 1000);
+
+/* ---------- 交互 ---------- */
+document.addEventListener('click', e=>{
+  const p = e.target.closest('.play');
+  if(p){
+    const row = p.closest('.row');
+    const q = +row.dataset.q, i = +row.dataset.i;
+    // 关掉其它
+    Object.keys(DATA).forEach(k=>DATA[k].forEach(x=>x.run=false));
+    const it = DATA[q][i];
+    it.run = !it.run;
+    running = it.run;
+    if(it.run){
+      remain = Math.max(60, ((it.est || it.act + 30) - (it.act || 0)) * 60);
+      document.getElementById('fbName').textContent = it.t;
+      document.getElementById('fbMeta').textContent = QNAME[q] + ' · 预计 ' + (it.est||'--') + ' 分钟 · 桌面浮窗已开启';
+    }
+    [1,2,3,4].forEach(render);
+    return;
+  }
+
+  const plus = e.target.closest('[data-plus]');
+  if(plus){
+    const q = plus.dataset.plus;
+    const inp = document.querySelector('[data-add="'+q+'"]');
+    const mn  = document.querySelector('[data-min="'+q+'"]');
+    if(!inp.value.trim()) { inp.focus(); return; }
+    DATA[q].push({t:inp.value.trim(), est:parseInt(mn.value)||null, act:0, adhoc:true});
+    inp.value = '';
+    render(+q);
+  }
+});
+
+document.querySelectorAll('[data-add]').forEach(inp=>{
+  inp.addEventListener('keydown', e=>{
+    if(e.key === 'Enter') document.querySelector('[data-plus="'+inp.dataset.add+'"]').click();
+  });
+});
+
+/* 临时任务按钮：演示落到 Q1 */
+document.getElementById('addAdhoc').addEventListener('click', ()=>{
+  const inp = document.querySelector('[data-add="1"]');
+  inp.value = '临时：老板临时要的一页说明';
+  inp.focus();
+});
+
+/* ---------- 视图切换 ---------- */
+document.querySelectorAll('#switch button').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    document.querySelectorAll('#switch button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+    document.getElementById('v-' + b.dataset.v).classList.add('on');
+  });
+});
+
+/* ---------- 设置分段 / 开关 ---------- */
+document.querySelectorAll('.seg').forEach(seg=>{
+  seg.querySelectorAll('button').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      seg.querySelectorAll('button').forEach(x=>x.classList.remove('on'));
+      b.classList.add('on');
+    });
+  });
+});
+document.querySelectorAll('.toggle').forEach(t=>{
+  t.addEventListener('click', ()=> t.classList.toggle('on'));
+});
+
+/* ---------- 象限填写提示浮层 ---------- */
+document.addEventListener('click', e=>{
+  const g = e.target.closest('.ginfo');
+  if(g){
+    const card = g.closest('.qcard');
+    const wasOpen = card.classList.contains('gopen');
+    document.querySelectorAll('.qcard').forEach(c=>c.classList.remove('gopen'));
+    if(!wasOpen) card.classList.add('gopen');
+    return;
+  }
+  if(e.target.closest('.guide-pop')) return;
+  document.querySelectorAll('.qcard').forEach(c=>c.classList.remove('gopen'));
+});
+
+document.addEventListener('keydown', e=>{
+  if(e.key === 'Escape') document.querySelectorAll('.qcard').forEach(c=>c.classList.remove('gopen'));
+});
+</script>
+</body>
+</html>

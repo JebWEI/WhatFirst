@@ -1,0 +1,17 @@
+# 个人运行数据：真实库、备份、台账一律不入库
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# 环境与构建产物
+myenv/
+build/
+dist/
+__pycache__/
+*.pyc
+*.spec
+.pytest_cache/
+
+# 本地协作记录
+.workbuddy/
